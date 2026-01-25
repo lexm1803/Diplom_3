@@ -1,14 +1,13 @@
 from pages.base_page import BasePage
 from locators.base_locators import BaseLocators
 from locators.main_pages_locators import MainPageLocators
+from helpers.url_builder import UrlBuilder
 
 
 class MainPage(BasePage):
 
-    URL = 'https://stellarburgers.education-services.ru/'    
-
     def open(self):
-        self.open_page(self.URL)
+        self.open_page(UrlBuilder().main_page)
 
     def wait_for_loading_to_hidden(self):
         self.wait_for_element_to_hidden(MainPageLocators.LOADER_IMAGE)

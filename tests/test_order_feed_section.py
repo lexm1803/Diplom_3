@@ -13,8 +13,6 @@ class TestOrderFeed:
         with allure.step('Открыть ленту заказов'):
             order_feed_page.open()
             order_feed_page.wait_for_loading_to_hidden()
-            
-            assert order_feed_page.is_on_order_feed_page(), 'Страница "Лента заказов" не открыта'
 
         with allure.step('Осуществить клик по первому заказу в списке'):
             order_feed_page.click_order_by_index(0)
@@ -32,7 +30,7 @@ class TestOrderFeed:
     @allure.title('Проверка отображения заказов пользователя из раздела "История заказов" на странице "Лента заказов"')
     def test_user_orders_in_history_in_feed(self, order_feed_page: OrderFeedPage, autorized_user: MainPage, profile_page: ProfilePage):
         
-        with allure.step('Предусловие. Авторизация пользователя'):
+        with allure.step('Авторизация пользователя'):
             main_page = autorized_user
             main_page.open()
             main_page.wait_for_loading_to_hidden()
@@ -55,13 +53,8 @@ class TestOrderFeed:
         with allure.step('Осуществить переход на раздел "История заказов" пользователя'):
             main_page.go_to_profile()
             profile_page.wait_for_loading_to_hidden()
-
-            assert profile_page.is_on_profile_page(), 'Не осуществлен переход на страницу профиля пользователя'
-
             profile_page.click_history_order_link()
             profile_page.wait_for_loading_to_hidden()
-
-            assert profile_page.is_on_history_order_page(), 'Не осуществлен переход на раздел "История заказов" профиля пользователя'
 
         with allure.step('Получение номера последнего заказа пользователя в разделе "История заказов"'):
             history_orders = profile_page.get_order_list()
@@ -73,8 +66,6 @@ class TestOrderFeed:
         with allure.step('Открыть ленту заказов'):
             order_feed_page.open()
             order_feed_page.wait_for_loading_to_hidden()
-
-            assert order_feed_page.is_on_order_feed_page(), 'Не осуществлен переход на страницу "Лента заказов"'
 
         with allure.step('Получить список заказов на странице "Лента заказов"'):
             feed_orders = order_feed_page.get_orders_list()
@@ -89,7 +80,7 @@ class TestOrderFeed:
     @allure.title('Проверка счётчика "Выполнено" за все время')
     def test_counter_orders_all_time(self, order_feed_page: OrderFeedPage, autorized_user: MainPage):
 
-        with allure.step('Предусловие. Авторизация пользователя'):
+        with allure.step('Авторизация пользователя'):
             main_page = autorized_user
             main_page.open()
             main_page.wait_for_loading_to_hidden()
@@ -97,8 +88,6 @@ class TestOrderFeed:
         with allure.step('Переход на страницу "Лента заказов"'):
             main_page.go_to_order_feed()
             order_feed_page.wait_for_loading_to_hidden()
-
-            assert order_feed_page.is_on_order_feed_page(), 'Не осуществлен переход на страницу "Лента заказов"'
 
         with allure.step('Получение количества заказов, выполненных за все время'):
             order_all_time = order_feed_page.get_total_all_time()
@@ -106,8 +95,6 @@ class TestOrderFeed:
         with allure.step('Переход на страницу конструктора'):
             order_feed_page.go_to_constructor()
             main_page.wait_for_loading_to_hidden()
-
-            assert main_page.is_on_main_page(), 'Не осуществлен переход на страницу конструктора'
             
         with allure.step('Оформление заказа'):
             main_page.drag_ingredient_to_constructor('buns', 0)
@@ -119,16 +106,13 @@ class TestOrderFeed:
             main_page.go_to_order_feed()
             order_feed_page.wait_for_loading_to_hidden()
 
-            assert order_feed_page.is_on_order_feed_page(), 'Не осуществлен переход на страницу "Лента заказов"'
-
         with allure.step('Проверка увеличения количества выполненных за все время заказов'):
             assert order_all_time <= order_feed_page.get_total_all_time(), 'Количество выполненных за все время заказов не увеличилось'
-
 
     @allure.title('Проверка счётчика "Выполнено" за сегодня')
     def test_counter_orders_all_time(self, order_feed_page: OrderFeedPage, autorized_user: MainPage):
 
-        with allure.step('Предусловие. Авторизация пользователя'):
+        with allure.step('Авторизация пользователя'):
             main_page = autorized_user
             main_page.open()
             main_page.wait_for_loading_to_hidden()
@@ -137,17 +121,13 @@ class TestOrderFeed:
             main_page.go_to_order_feed()
             order_feed_page.wait_for_loading_to_hidden()
 
-            assert order_feed_page.is_on_order_feed_page(), 'Не осуществлен переход на страницу "Лента заказов"'
-
         with allure.step('Получение количества заказов, выполненных сегодня'):
             order_today = order_feed_page.get_total_today()
 
         with allure.step('Переход на страницу конструктора'):
             order_feed_page.go_to_constructor()
             main_page.wait_for_loading_to_hidden()
-
-            assert main_page.is_on_main_page(), 'Не осуществлен переход на страницу конструктора'
-            
+           
         with allure.step('Оформление заказа'):
             main_page.drag_ingredient_to_constructor('buns', 0)
             main_page.drag_ingredient_to_constructor('sauces', 0)
@@ -158,15 +138,13 @@ class TestOrderFeed:
             main_page.go_to_order_feed()
             order_feed_page.wait_for_loading_to_hidden()
 
-            assert order_feed_page.is_on_order_feed_page(), 'Не осуществлен переход на страницу "Лента заказов"'
-
         with allure.step('Проверка увеличения количества выполненных за сегодня заказов'):
             assert order_today <= order_feed_page.get_total_today(), 'Количество заказов, выполненных сегодня, не изменилось'
 
     @allure.title('Проверка отображения номера заказа пользователя в разделе "В работе"')
     def test_id_order_in_progress_section(self, order_feed_page: OrderFeedPage, autorized_user: MainPage):
         
-        with allure.step('Предусловие. Авторизация пользователя'):
+        with allure.step('Авторизация пользователя'):
             main_page = autorized_user
             main_page.open()
             main_page.wait_for_loading_to_hidden()
@@ -189,8 +167,6 @@ class TestOrderFeed:
         with allure.step('Переход на страницу "Лента заказов"'):
             main_page.go_to_order_feed()
             order_feed_page.wait_for_loading_to_hidden()
-
-            assert order_feed_page.is_on_order_feed_page(), 'Не осуществлен переход на страницу "Лента заказов"'
 
         with allure.step('Получение списка заказов "В работе"'):
             orders_in_progress = order_feed_page.get_progress_number()

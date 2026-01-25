@@ -1,14 +1,13 @@
 from pages.base_page import BasePage
 from locators.order_feed_page_locators import OrderFeedPageLocators
 from locators.base_locators import BaseLocators
+from helpers.url_builder import UrlBuilder
 
 
 class OrderFeedPage(BasePage):
-    
-    URL = 'https://stellarburgers.education-services.ru/feed'
 
     def open(self):
-        self.open_page(self.URL)    
+        self.open_page(UrlBuilder().order_page)    
 
     def wait_for_loading_to_hidden(self):
         self.wait_for_element_to_hidden(OrderFeedPageLocators.LOADING_MODAL)

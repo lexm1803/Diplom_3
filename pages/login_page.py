@@ -1,13 +1,12 @@
 from pages.base_page import BasePage
 from locators.login_page_locators import LoginPageLocators
+from helpers.url_builder import UrlBuilder
 
 
 class LoginPage(BasePage):
 
-    URL = 'https://stellarburgers.education-services.ru/login'
-
     def open(self):
-        self.open_page(self.URL)
+        self.open_page(UrlBuilder().login_page)
 
     def wait_for_loading_to_hidden(self):
         self.wait_for_element_to_hidden(LoginPageLocators.LOADING_MODAL)

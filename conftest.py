@@ -1,6 +1,7 @@
 import pytest
 import requests
-import uuid
+import helpers.logger 
+import logging
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
@@ -14,8 +15,11 @@ from pages.profile_page import ProfilePage
 from pages.forgot_page import ForgotPasswordPage
 from pages.reset_page import ResetPasswordPage
 from pages.order_feed_page import OrderFeedPage
+from helpers.url_builder import UrlBuilder
+from helpers.generators import generate_user_data
 
 
+logger = logging.getLogger(__name__)
 
 @pytest.fixture(params=['chrome', 'firefox'])
 def driver(request):
@@ -24,7 +28,7 @@ def driver(request):
     
     if browser_name == 'chrome':
         options = ChromeOptions()
-        # options.add_argument('--headless')
+        #options.add_argument('--headless')
         options.add_argument('--no-sandbox')
         options.add_argument('--disable-dev-shm-usage')
         options.add_argument('--window-size=1920,1080')
@@ -70,27 +74,9 @@ def order_feed_page(driver):
     return OrderFeedPage(driver)
 
 @pytest.fixture
-def endpoint_url():
-    base_url = 'https://stellarburgers.education-services.ru'
-    urls = {
-        "api_register_url": f'{base_url}/api/auth/register',
-        "api_delete_url": f'{base_url}/api/auth/user'
-    }
-    return urls
-
-@pytest.fixture
-def generate_user_info():
-    email = f'test_user{str(uuid.uuid4())[:8]}@example.com'
-    password = f'password{str(uuid.uuid4())[:4]}'
-    name = 'Test-Name'
-    return {
-        "email": email,
-        "password": password,
-        "name": name,
-    }
-
-@pytest.fixture
-def register_user(endpoint_url, generate_user_info):
+def register_user():
+    generate_user_info = generate_user_data()
+    endpoint_url = UrlBuilder().endpoint_url
     payload = {
         "email": generate_user_info["email"],
         "password": generate_user_info["password"],
@@ -111,7 +97,7 @@ def register_user(endpoint_url, generate_user_info):
     delete_response = requests.delete(endpoint_url["api_delete_url"], headers = headers)
 
     if delete_response.status_code == 201:
-        print(f'Внимание! Пользователь не был удален {delete_response.text}')
+        logger.warning(f'Внимание! Пользователь не был удален {delete_response.text}')
 
 @pytest.fixture(scope='function')
 def autorized_user(register_user, login_page, main_page):

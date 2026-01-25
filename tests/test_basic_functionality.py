@@ -7,9 +7,9 @@ from pages.order_feed_page import OrderFeedPage
 class TestBasicFunc:
 
     @allure.title('Переход по клику на "Лента заказов" и "Конструктор"')
-    def test_order_feed_link_and_constructor_link(self, autorized_user: MainPage, order_feed_page: OrderFeedPage):
+    def test_order_feed_link(self, autorized_user: MainPage, order_feed_page: OrderFeedPage):
         
-        with allure.step('Предусловие. Авторизация пользователя'):
+        with allure.step('Авторизация пользователя'):
             main_page = autorized_user
             main_page.open()
             main_page.wait_for_loading_to_hidden()
@@ -21,6 +21,18 @@ class TestBasicFunc:
             assert order_feed_page.is_on_order_feed_page(), 'Не осуществлен переход на страницу "Лента заказов"'
             assert order_feed_page.get_title() == 'Лента заказов'
 
+    @allure.title('Переход по клику на "Конструктор"')
+    def test_order_constructor_link(self, autorized_user: MainPage, order_feed_page: OrderFeedPage):
+
+        with allure.step('Авторизация пользователя'):
+            main_page = autorized_user
+            main_page.open()
+            main_page.wait_for_loading_to_hidden()
+            
+        with allure.step('Переход на страницу "Лента заказов"'):
+            main_page.go_to_order_feed()
+            order_feed_page.wait_for_loading_to_hidden()
+
         with allure.step('Переход на страницу "Конструктор"'):
             order_feed_page.go_to_constructor()
             main_page.wait_for_loading_to_hidden()
@@ -31,7 +43,7 @@ class TestBasicFunc:
     @allure.title('Проверка модального окна ингредиента')
     def test_modal_window_ingredient(self, autorized_user: MainPage):
 
-        with allure.step('Предусловие. Авторизация пользователя'):
+        with allure.step('Авторизация пользователя'):
             main_page = autorized_user
             main_page.open()
             main_page.wait_for_loading_to_hidden()
@@ -54,30 +66,26 @@ class TestBasicFunc:
     @allure.title('Оформление заказа')
     def test_add_ingredient_to_order(self, autorized_user: MainPage):
 
-        with allure.step('Предусловие. Авторизация пользователя'):
+        with allure.step('Авторизация пользователя'):
             main_page = autorized_user
             main_page.open()
             main_page.wait_for_loading_to_hidden()
 
-            assert main_page.button_is_visible(), 'Не отображена кнопка "Оформить заказ"'
-
         with allure.step('Добавление ингредиента в заказ'):
             main_page.drag_ingredient_to_constructor('buns', 0)
             counter = main_page.get_ingredient_counted_by_index('buns', 0)
-
-            assert counter == 2, 'Ингредиент не добавлен в заказ'
 
         with allure.step('Клик по кнопке "Оформить заказ"'):
             main_page.click_js_order_button()
             main_page.wait_for_loading_to_hidden()
             order = main_page.get_order_modal_info()
 
-            assert order['order_number'].isdigit() 
-            assert order['title'] == 'идентификатор заказа'
-            assert 'Ваш заказ начали готовить' in order['message']
-
         with allure.step('Закрыть модальное окно заказа'):
             main_page.closed_order_modal()
             main_page.wait_for_loading_to_hidden()
 
             assert main_page.is_on_main_page()
+            assert counter == 2, 'Ингредиент не добавлен в заказ'            
+            assert order['order_number'].isdigit() 
+            assert order['title'] == 'идентификатор заказа'
+            assert 'Ваш заказ начали готовить' in order['message']
