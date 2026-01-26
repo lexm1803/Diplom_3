@@ -7,7 +7,7 @@ from pages.profile_page import ProfilePage
 @allure.feature('Раздел "Лента заказов"')
 class TestOrderFeed:
 
-    @allure.title('Клик на заказ, проверка всплывающего окна с деталями')
+    @allure.title('Клик на заказ, проверка открытия всплывающего окна с деталями')
     def test_click_order_opens_modal(self, order_feed_page: OrderFeedPage):
         
         with allure.step('Открыть ленту заказов'):
@@ -20,6 +20,17 @@ class TestOrderFeed:
 
         with allure.step('Проверить, что открыто модальное окно заказа'):
             assert order_feed_page.is_order_modal_open(), 'Модальное окно заказа не открыто'
+
+    @allure.title('Клик на заказ, проверка закрытия всплывающего окна с деталями')
+    def test_click_order_opens_modal(self, order_feed_page: OrderFeedPage):
+        
+        with allure.step('Открыть ленту заказов'):
+            order_feed_page.open()
+            order_feed_page.wait_for_loading_to_hidden()
+
+        with allure.step('Осуществить клик по первому заказу в списке'):
+            order_feed_page.click_order_by_index(0)
+            order_feed_page.wait_for_loading_to_hidden()
 
         with allure.step('Закрыть модальное окно заказа'):
             order_feed_page.close_order_modal()

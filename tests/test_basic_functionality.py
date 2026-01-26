@@ -40,8 +40,8 @@ class TestBasicFunc:
             assert main_page.is_on_main_page(), 'Не осуществлен переход на страницу "Конструктор"'
             assert main_page.get_title() == 'Соберите бургер'
 
-    @allure.title('Проверка модального окна ингредиента')
-    def test_modal_window_ingredient(self, autorized_user: MainPage):
+    @allure.title('Проверка открытия модального окна ингредиента')
+    def test_modal_window_ingredient_open(self, autorized_user: MainPage):
 
         with allure.step('Авторизация пользователя'):
             main_page = autorized_user
@@ -57,11 +57,24 @@ class TestBasicFunc:
             assert detail_ing['title'] == 'Детали ингредиента'
             assert name_ingredient == 'Флюоресцентная булка R2-D3'
 
+    @allure.title('Проверка закрытия модального окна ингредиента')
+    def test_modal_window_ingredient_closed(self, autorized_user: MainPage):
+
+        with allure.step('Авторизация пользователя'):
+            main_page = autorized_user
+            main_page.open()
+            main_page.wait_for_loading_to_hidden()
+
+        with allure.step('Клик по ингредиенту {name_ingredient}'):
+            main_page.open_ingredient_modal_by_index('buns', 0)
+            main_page.wait_for_loading_to_hidden()
+
         with allure.step('Закрыть модальное окно ингредиента'):
             main_page.closed_ingredient_modal()
             main_page.wait_for_loading_to_hidden()
 
             assert main_page.is_on_main_page()
+
 
     @allure.title('Оформление заказа')
     def test_add_ingredient_to_order(self, autorized_user: MainPage):
